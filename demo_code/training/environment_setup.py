@@ -1,0 +1,62 @@
+import gymnasium as gym
+import numpy as np
+from stable_baselines3.common.monitor import Monitor
+from stable_baselines3.common.atari_wrappers import MaxAndSkipEnv
+import numpy as np
+import torch
+import random
+from preprocess import PreprocessSeaquestFrame
+from reward_breakdown_wrappers import RewardBreakdown
+import ale_py
+
+# ===== ENVIRONMENT SETUP =====
+# Because PPO is on-policy, each agent must collect its own transitions. They can't share the same env since we'll be modifying each env per agent.
+SEED = 42
+
+ppo_hyperparameters = {
+    "learning_rate": 1e-4,
+    "n_steps": 256,
+    "batch_size": 256,
+    "n_epochs": 4,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "verbose": 1,
+    "seed": SEED,
+    "device": "cuda" if torch.cuda.is_available() else "cpu",
+    "policy_kwargs": dict(normalize_images=False)
+}
+
+def set_seed(seed):
+  random.seed(seed)
+  np.random.seed(seed)
+  torch.manual_seed(seed)
+  torch.cuda.manual_seed_all(seed)
+  torch.backends.cudnn.deterministic = True
+  torch.backends.cudnn.benchmark = False
+
+def create_env(agent_mode: str, seed=SEED):
+  def _init():
+        from combat import CombatRewardWrapper
+
+        env = gym.make("ALE/Seaquest-v5", render_mode="rgb_array")
+        env = MaxAndSkipEnv(env, skip=4)  # Agent acts every 4 frames
+        env = RewardBreakdown(env)
+
+        if agent_mode == "combat":
+          env = CombatRewardWrapper(env)
+        elif agent_mode == 'rescue':
+           pass
+          #env = RescueRewardWrapper(env)
+        elif agent_mode == 'survival':
+           pass
+          #env = SurvivalRewardWrapper(env)
+
+        env = PreprocessSeaquestFrame(env)
+        env = Monitor(env)
+        env.reset(seed=seed)
+        return env
+  return _init
