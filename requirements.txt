@@ -2,7 +2,6 @@ gymnasium[atari,accept-rom-license]
 ale-py
 stable-baselines3[extra]
 opencv-python
-triton==3.5.0
 numpy
 matplotlib
 torch
