@@ -1,0 +1,48 @@
+import time
+from datetime import timedelta
+import gymnasium as gym
+from stable_baselines3 import PPO
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize, VecMonitor
+from environment_setup import create_env, ppo_hyperparameters
+import os
+
+def train_baseline_agent():
+    start_time = time.time()
+
+    results_dir = "demo_code/training/baseline_results"
+    os.makedirs(results_dir, exist_ok=True)
+
+    monitor_dir = os.path.join(results_dir, "ppo_seaquest_baseline_monitor")
+    tensorboard_dir = os.path.join(results_dir, "ppo_seaquest_baseline_tensorboard")
+    model_path = os.path.join(results_dir, "baseline_agent")
+    env_path = os.path.join(results_dir, "baseline_env_normalize.pkl")
+
+
+    print("Creating Baseline Env...")
+    print("=" * 50)
+    baseline_env = DummyVecEnv([create_env("baseline")])
+    baseline_env = VecMonitor(baseline_env, filename=monitor_dir)
+    baseline_env = VecNormalize(baseline_env, norm_obs=True, norm_reward=True, clip_reward=10.0)
+
+    print("Training Baseline Agent...")
+    print("=" * 50)
+
+    baseline_agent = PPO(
+        "CnnPolicy",
+        baseline_env,
+        tensorboard_log=tensorboard_dir,
+        **ppo_hyperparameters
+    )
+
+    baseline_agent.learn(total_timesteps=100)
+    baseline_agent.save(model_path)
+
+    print("\n" + "=" * 50)
+    print("Baseline Agent Training Complete!")
+    print("=" * 50)
+
+    baseline_env.save(env_path)
+
+    end_time = time.time()
+    elapsed = timedelta(seconds=int(end_time - start_time))
+    print(f"\nTotal training time: {elapsed}\n")

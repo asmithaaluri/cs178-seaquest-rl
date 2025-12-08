@@ -59,6 +59,8 @@ def create_env(agent_mode: str, seed=SEED):
         elif agent_mode == 'survival':
           env = SurvivalRewardBreakdown(env, find_oxygen_percentage)
           env = SurvivalRewardWrapper(env)
+        elif agent_mode == 'baseline':
+          pass
 
         env = PreprocessSeaquestFrame(env)
         env = Monitor(env)
