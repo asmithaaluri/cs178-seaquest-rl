@@ -6,8 +6,9 @@ import numpy as np
 import torch
 import random
 from preprocess import PreprocessSeaquestFrame
-from reward_breakdown_wrappers import CombatRewardBreakdown, RescueRewardBreakdown
+from reward_breakdown_wrappers import CombatRewardBreakdown, RescueRewardBreakdown, SurvivalRewardBreakdown
 from rescue_utils import get_diver_template, count_objects_in_lower_frame
+from survival_utils import find_oxygen_percentage
 import ale_py
 
 # ===== ENVIRONMENT SETUP =====
@@ -43,7 +44,7 @@ def create_env(agent_mode: str, seed=SEED):
   def _init():
         from combat import CombatRewardWrapper
         from rescue import RescueRewardWrapper
-        #from survival import SurvivalRewardWrapper
+        from survival import SurvivalRewardWrapper
 
         env = gym.make("ALE/Seaquest-v5", render_mode="rgb_array")
         env = MaxAndSkipEnv(env, skip=4)  # Agent acts every 4 frames
@@ -56,8 +57,8 @@ def create_env(agent_mode: str, seed=SEED):
           env = RescueRewardBreakdown(env, diver_template, count_objects_in_lower_frame)
           env = RescueRewardWrapper(env)
         elif agent_mode == 'survival':
-           pass
-          #env = SurvivalRewardWrapper(env)
+          env = SurvivalRewardBreakdown(env, find_oxygen_percentage)
+          env = SurvivalRewardWrapper(env)
 
         env = PreprocessSeaquestFrame(env)
         env = Monitor(env)
