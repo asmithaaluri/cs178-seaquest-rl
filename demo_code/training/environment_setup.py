@@ -7,6 +7,7 @@ import torch
 import random
 from preprocess import PreprocessSeaquestFrame
 from reward_breakdown_wrappers import RewardBreakdown
+from reward_breakdown_wrappers import RewardBreakdown2
 import ale_py
 
 # ===== ENVIRONMENT SETUP =====
@@ -55,6 +56,20 @@ def create_env(agent_mode: str, seed=SEED):
            pass
           #env = SurvivalRewardWrapper(env)
 
+        env = PreprocessSeaquestFrame(env)
+        env = Monitor(env)
+        env.reset(seed=seed)
+        return env
+  return _init
+
+
+def create_env_rescue(diver_template, count_objects_in_lower_frame,seed=SEED):
+  from rescue import RescueRewardWrapper
+  def _init():
+        env = gym.make("ALE/Seaquest-v5", render_mode="rgb_array")
+        env = MaxAndSkipEnv(env, skip=4)  # Agent acts every 4 frames
+        env = RewardBreakdown2(env, diver_template, count_objects_in_lower_frame)
+        env = RescueRewardWrapper(env)
         env = PreprocessSeaquestFrame(env)
         env = Monitor(env)
         env.reset(seed=seed)
