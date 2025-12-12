@@ -84,10 +84,10 @@ class CombatRewardBreakdown(gym.Wrapper):
         self.prev_score += reward
 
         return obs, reward, terminated, truncated, info
-    
-class RescueRewardBreakdown(gym.Wrapper):
+
+class RewardBreakdown2(gym.Wrapper):
     """
-    Reward breakdown for Seaquest
+    Reward breakdown for rescue agent
     """
     def __init__(self, env, diver_template, diver_detector_fn):
         super().__init__(env)

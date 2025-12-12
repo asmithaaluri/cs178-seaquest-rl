@@ -42,7 +42,6 @@ class RescueRewardWrapper(gym.RewardWrapper):
     def step(self, action):
         observation, reward, terminated, truncated, info = self.env.step(action)
 
-
         rb = info.get("reward_breakdown", {})
 
         # Values from reward breakdown
@@ -51,6 +50,7 @@ class RescueRewardWrapper(gym.RewardWrapper):
         current_lives = rb.get("lives", self.prev_lives)
         new_divers_onboard = rb.get("new_divers_onboard", 0)
 
+        self.total_rescue += divers_count
         if rescue_reward > 0:
           extra = rescue_reward * (self.rescue_scale - 1)
           reward = reward + extra
