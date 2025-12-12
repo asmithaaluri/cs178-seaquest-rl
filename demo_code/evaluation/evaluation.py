@@ -73,7 +73,6 @@ def evaluate_agent(env, agent, max_steps, n_eval_episodes):
     return mean_reward, std_reward, mean_penalty, std_penalty, mean_length, length_std
 
 def load_agent():
-
     combat_agent   = PPO.load("agents_from_project/trained_agent/combat_agent.zip")
     rescue_agent   = PPO.load("agents_from_project/trained_agent/rescue_agent.zip")
     survival_agent = PPO.load(f"agents_from_project/trained_agent/survival_agent.zip")
@@ -92,7 +91,7 @@ def evaluate_42(agents, norm_env):
     set_seed(SEED)
 
     for agent_name in keys:
-        print(f"Evaluation of {agent_name}")
+        print(f"Evaluation of {agent_name} (SEED=42)")
         agent = agents[agent_name]
         norm_env_path = norm_env[agent_name]
 

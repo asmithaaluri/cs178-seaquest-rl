@@ -1,4 +1,7 @@
-import os
+import os, sys
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.append(ROOT)
+
 import gymnasium as gym
 from matplotlib import pyplot as plt
 import numpy as np
@@ -7,10 +10,10 @@ from stable_baselines3.common.atari_wrappers import MaxAndSkipEnv
 import numpy as np
 import torch
 import random
-from preprocess import PreprocessSeaquestFrame
-from reward_breakdown_wrappers import CombatRewardBreakdown, RescueRewardBreakdown, SurvivalRewardBreakdown
-from rescue_utils import count_objects_in_lower_frame, create_template
-from survival_utils import find_oxygen_percentage
+from demo_code.training.preprocess import PreprocessSeaquestFrame
+from demo_code.training.reward_breakdown_wrappers import CombatRewardBreakdown, RescueRewardBreakdown, SurvivalRewardBreakdown
+from demo_code.training.rescue_utils import count_objects_in_lower_frame, create_template
+from demo_code.training.survival_utils import find_oxygen_percentage
 import ale_py
 from stable_baselines3.common.vec_env import DummyVecEnv
 

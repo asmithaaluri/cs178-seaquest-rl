@@ -1,3 +1,7 @@
+import os, sys
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.append(ROOT)
+
 from stable_baselines3.common.utils import obs_as_tensor
 import time
 from datetime import timedelta
@@ -5,8 +9,7 @@ import gymnasium as gym
 from matplotlib import pyplot as plt
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize, VecMonitor
-from environment_setup import make_eval_env, make_norm_env
-import os
+from demo_code.training.environment_setup import make_eval_env, make_norm_env
 import numpy as np
 import optuna
 import time
@@ -65,9 +68,6 @@ class EnsembleAgent:
 
         action = int(np.argmax(combined))
         return action, combined
-
-
-
 
 def create_ensenble_enumerate_weights():
     combat_agent   = PPO.load("agents_from_project/trained_agent/combat_agent.zip")
