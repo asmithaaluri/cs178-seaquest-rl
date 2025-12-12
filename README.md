@@ -12,9 +12,9 @@ All the agents were actually trained for 3 million timesteps. The demo training 
 
 # Step 2: Demo Code (Testing)
 ## 10 episodes testing
-Run `python demo_code/evaluation/evaluation.py`
+Run `python3 demo_code/evaluation/evaluation.py`
 
-This will run 10 episodes evaluations on random seed=42 for combat agent, rescue agent, survival agent, and baseline agent. This will also run evaluations on baseline agent on 3 additional random seeds.The evaluation outputs the mean and standard deviation of reward, penalty, and episode length across 10 episodes.
+This will run 10 episodes evaluations on random seed=42 for combat agent, rescue agent, survival agent, and baseline agent. This will also run evaluations on baseline agent on 3 additional random seeds. The evaluation outputs the mean and standard deviation of reward, penalty, and episode length across 10 episodes.
 
 ## Plot training curves
 Run All the cells in `demo_code\evaluation\plot_training_progress.ipynb`

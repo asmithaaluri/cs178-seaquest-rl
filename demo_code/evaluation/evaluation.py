@@ -124,6 +124,6 @@ def evaluate_different_seeds(baseline_agent, baseline_env_dir, seeds=[100,123, 5
 if __name__ == "__main__":
     agents = load_agent()
     norm_env = get_norm_env()
-    #evaluate_42(agents, norm_env)
+    evaluate_42(agents, norm_env)
     evaluate_different_seeds(agents["baseline agent"], norm_env["baseline agent"])
     
