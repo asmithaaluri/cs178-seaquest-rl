@@ -4,7 +4,7 @@
 Run `pip install -r requirements.txt`
 
 # Step 1: Demo Code (Training)
-## 1. Train subtask PPO agent
+## 1. Train Subtask PPO agents
 Run `python3 demo_code/training/main.py`
 
 This will create 4 directories -- combat_results, rescue_results, survival_results, and baseline_results -- where each have the trained agent zip file, their normalized environment, and their tensorboard logs. This is a sample of the training that was done for our agents, but these agents only run for 100 timesteps. 
@@ -17,7 +17,7 @@ Run `python3 demo_code/training/ensemble.py`
 This will run a study to find optimal weights for the ensemble agent using the agents we trained for 3 million timesteps. This only runs 5 trials due to time constraints of running the code.
 
 # Step 2: Demo Code (Testing)
-## 1. Test Subtask and Baseline Agent
+## 1. Test Subtask and Baseline Agents
 Run `python3 demo_code/evaluation/evaluation.py`
 
 This will run 10 episodes evaluations on random seed=42 for combat agent, rescue agent, survival agent, and baseline agent. This will also run evaluations on baseline agent on 3 additional random seeds. The evaluation outputs the mean and standard deviation of reward, penalty, and episode length across 10 episodes.
