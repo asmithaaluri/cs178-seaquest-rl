@@ -1,10 +1,12 @@
-
 import gymnasium as gym
 
-class RewardBreakdown(gym.Wrapper):
+# ===== REWARD BREAKDOWN WRAPPERS =====
+# Since the 'info' dictionary returned from taking a step in the environment only tells us the scalar reward and not the breakdowns, these wrappers will allow us to see where the rewards are coming from and how we can weight each one appropriately for the PPO agents.
+
+class CombatRewardBreakdown(gym.Wrapper):
     """
     Reward breakdown for Seaquest without relying on undocumented RAM addresses.
-    Infers events ONLY from reward patterns (which are reliable and documented).
+    Infers events ONLY from reward patterns defined in gym doc.
     """
     def __init__(self, env):
         super().__init__(env)
@@ -157,6 +159,8 @@ class RewardBreakdown2(gym.Wrapper):
                 enemies_killed = 1
                 enemy_reward_val = reward
 
+
+
         reward_breakdown = {
             "enemy_killed": enemies_killed,
             "divers_rescued": divers_rescued,
@@ -175,5 +179,105 @@ class RewardBreakdown2(gym.Wrapper):
         self.prev_divers_onboard = self.divers_onboard
 
         return obs, reward, terminated, truncated, info
-    
 
+class SurvivalRewardBreakdown(gym.Wrapper):
+    """
+    Reward breakdown for Seaquest survival
+    """
+    def __init__(self, env, find_oxygen_percentage_fn):
+        super().__init__(env)
+        self.prev_score = 0
+
+        #to calculate oxygen percentage
+        self.find_oxygen_percentage_fn = find_oxygen_percentage_fn
+
+        #oxygen record
+        self.prev_oxygen = 1
+        self.current_oxygen = 1
+
+        # Seaquest reward constants
+        self.ENEMY_REWARD = 20
+        self.DIVER_REWARD = 50
+        self.SURFACE_REWARD_MIN = 100
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        self.prev_score = 0
+        self.prev_oxygen = 1
+        self.current_oxygen = 1
+
+        self.ENEMY_REWARD = 20
+        self.DIVER_REWARD = 50
+        self.SURFACE_REWARD_MIN = 100
+        return obs, info
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+
+        # Default event counts
+        enemies_killed = 0
+        surfaced = False
+
+        enemy_reward_val = 0
+        rescue_reward_val = 0
+        oxygen_reward = 0
+
+
+        if reward > 0:
+            # RESCUED DIVERS AND SURFACE (reward = 50 * 6) if we get reward for rescueing diver that means the sub surfeaces
+            if reward >= self.DIVER_REWARD * 6:
+                divers_rescued = 6
+                reward_divers = self.DIVER_REWARD * 6
+                surface = True
+
+                #the rest of the reward if oxygen bonus
+                oxygen_reward = reward - reward_divers
+
+                rescue_reward_val += reward_divers
+                #update the reward value
+                self.ENEMY_REWARD = min(90, self.ENEMY_REWARD + 10) # max is 90
+                self.DIVER_REWARD = min(1000, self.DIVER_REWARD + 50) # max is 1000
+
+            # ENEMY KILL (reward = 20–40 typically)
+            else:
+                enemies_killed = 1
+                enemy_reward_val = reward
+
+        """give partial reward for surfacing"""
+        self.current_oxygen =  self.find_oxygen_percentage_fn(obs)
+        oxygen_change = self.current_oxygen - self.prev_oxygen
+        #if oxygen is increasing, give 3 more reward for oxygen_reward
+        if oxygen_change > 0:
+          surfaced = True
+          oxygen_reward += 4
+        elif oxygen_change == 0:
+          oxygen_reward -= 2
+        #when the oxygen is decreasing
+        else:
+          if self.current_oxygen <= 0.2:
+            oxygen_reward -= 2
+          else:
+            oxygen_reward += 1
+
+        #if the oxygen percentage if above the threshold, we want to encourage it to stay in sea
+        #if the oxygen is below the threshold, also give penalty
+
+
+
+
+        reward_breakdown = {
+            "enemy_killed": enemies_killed,
+            "surfaced": surfaced,
+            "enemy_reward": enemy_reward_val,
+            "rescue_reward": rescue_reward_val,
+            "oxygen_reward": oxygen_reward,
+            "total_reward": reward,
+            "oxygen_percentage": self.current_oxygen
+        }
+
+        reward_breakdown["lives"] = self.env.unwrapped.ale.lives()
+
+        info["reward_breakdown"] = reward_breakdown
+        self.prev_score += reward
+        self.prev_oxygen = self.current_oxygen
+        return obs, reward, terminated, truncated, info

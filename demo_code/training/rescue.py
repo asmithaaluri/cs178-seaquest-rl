@@ -3,12 +3,8 @@ from datetime import timedelta
 import gymnasium as gym
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize, VecMonitor
-from environment_setup import create_env_rescue, ppo_hyperparameters
+from environment_setup import create_env, ppo_hyperparameters
 import os
-import matplotlib.pyplot as plt
-from divers_detection import create_template, preprocess,count_objects_in_lower_frame
-from reward_breakdown_wrappers import RewardBreakdown2
-
 
 class RescueRewardWrapper(gym.RewardWrapper):
     def __init__(self, env, rescue_scale=1.5, life_loss_penalty=10):
@@ -96,11 +92,10 @@ class RescueRewardWrapper(gym.RewardWrapper):
           self.steps_alive += 1
 
         return observation, reward, terminated, truncated, info
-
-
-def train_rescue_agent():
     
-    #set up the path
+def train_rescue_agent():
+    start_time = time.time()
+
     results_dir = "demo_code/training/rescue_results"
     os.makedirs(results_dir, exist_ok=True)
     
@@ -109,27 +104,9 @@ def train_rescue_agent():
     model_path = os.path.join(results_dir, "rescue_agent")
     env_path = os.path.join(results_dir, "rescue_env_normalize.pkl")
 
-    #visualize diver template
-    print("=" * 50)
-    print("Creating Template...")
-    print("=" * 50)
-    dir = os.path.dirname(__file__)
-    template_path = os.path.join(dir, "diver_template2.jpg")
-    diver_template = create_template(template_path)
-    plt.figure(figsize=(2,2))
-    plt.imshow(diver_template, cmap='gray')
-    plt.axis("off")
-    plt.title("Diver Template (HUD)")
-    plt.show()
-
-
-    #timer
-    start_time = time.time()
-
     print("Creating Rescue Env...")
     print("=" * 50)
-    rescue_env = DummyVecEnv([create_env_rescue(diver_template, count_objects_in_lower_frame)])
-    rescue_env = VecMonitor(rescue_env, filename=monitor_dir)
+    rescue_env = DummyVecEnv([create_env("rescue")])
     rescue_env = VecNormalize(rescue_env, norm_obs=True, norm_reward=True, clip_reward=10.0)
 
     print("Training Rescue Agent...")
@@ -143,16 +120,14 @@ def train_rescue_agent():
     )
 
     rescue_agent.learn(total_timesteps=100)
+    rescue_agent.save(model_path)
 
     print("\n" + "=" * 50)
     print("Rescue Agent Training Complete!")
     print("=" * 50)
 
-    rescue_agent.save(model_path)
     rescue_env.save(env_path)
 
-    #end timer
     end_time = time.time()
     elapsed = timedelta(seconds=int(end_time - start_time))
-
     print(f"\nTotal training time: {elapsed}\n")
