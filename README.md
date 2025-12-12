@@ -21,7 +21,7 @@ This will run a study to find optimal weights for the ensemble agent using the a
 At the end of the 5th trial, the best weights that we found from running the 5 trials will be outputted in the terminal where **wc** corresponds to combat, **wr** corresponds to rescue, and **ws** corresponds to survival.
 
 # Step 2: Demo Code (Testing)
-## 1. Test Subtask and Baseline Agents
+## 1. Test Subtask Agent Under Seed=42 and Baseline Agent Under Seeds=42,100,123,55
 Run `python3 demo_code/evaluation/evaluation.py`
 
 This will run 10 episodes evaluations on random seed=42 for combat agent, rescue agent, survival agent, and baseline agent. This will also run evaluations on baseline agent on 3 additional random seeds. The evaluation outputs the mean and standard deviation of reward, penalty, and episode length across 10 episodes.
@@ -30,14 +30,15 @@ The output of the subtask agents under seed 42 can be viewed in **logs/evaluatio
 
 The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed in **logs/evaluation/logs/baseline_agent_log.txt.**
 
-## 2. Test Ensemble agent
+## 2. Test Ensemble Agent Under Seeds=42,100,123,55
 Run `python3 demo_code/evaluation/evaluation_ensemble.py`
 
 This will run 10 episodes evaluations on ensemble agents with different random seeds. The evaluation outputs the mean and standard deviation of reward, penalty, and episode length across 10 episodes.
 
 The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed in **logs/evaluation/logs/ensemble_agent_log.txt.**
 
-## 3. Plot training curves
+## Step 3: Visualization 
+## 1. Plot training curves
 Run All the cells in `demo_code\evaluation\plot_training_progress.ipynb`
 
 This ipynb plot learning curves and loss curves of training proccess of combat PPO, rescue PPO, survival PPO, and baseline PPO over 3M timesteps.
