@@ -8,3 +8,4 @@ torch
 tensorboard
 ipython
 jupyterlab
+optuna

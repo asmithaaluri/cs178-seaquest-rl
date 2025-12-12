@@ -1,4 +1,7 @@
-import os
+import os, sys
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.append(ROOT)
+
 import gymnasium as gym
 from matplotlib import pyplot as plt
 import numpy as np
@@ -7,11 +10,12 @@ from stable_baselines3.common.atari_wrappers import MaxAndSkipEnv
 import numpy as np
 import torch
 import random
-from preprocess import PreprocessSeaquestFrame
-from reward_breakdown_wrappers import CombatRewardBreakdown, RescueRewardBreakdown, SurvivalRewardBreakdown
-from rescue_utils import count_objects_in_lower_frame, create_template
-from survival_utils import find_oxygen_percentage
+from demo_code.training.preprocess import PreprocessSeaquestFrame
+from demo_code.training.reward_breakdown_wrappers import CombatRewardBreakdown, RescueRewardBreakdown, SurvivalRewardBreakdown
+from demo_code.training.rescue_utils import count_objects_in_lower_frame, create_template
+from demo_code.training.survival_utils import find_oxygen_percentage
 import ale_py
+from stable_baselines3.common.vec_env import DummyVecEnv
 
 # ===== ENVIRONMENT SETUP =====
 # Because PPO is on-policy, each agent must collect its own transitions. They can't share the same env since we'll be modifying each env per agent.
@@ -77,3 +81,19 @@ def create_env(agent_mode: str, seed=SEED):
         env.reset(seed=seed)
         return env
   return _init
+
+def make_eval_env(seed=SEED):
+    env = gym.make("ALE/Seaquest-v5", render_mode="rgb_array")
+    env = MaxAndSkipEnv(env, skip=4)
+    env = PreprocessSeaquestFrame(env)
+    env.reset(seed=seed)
+    return env
+
+def make_norm_env(seed=SEED):
+    def _init():
+        env = gym.make("ALE/Seaquest-v5", render_mode="rgb_array")
+        env = MaxAndSkipEnv(env, skip=4)
+        env = PreprocessSeaquestFrame(env)
+        env.reset(seed=seed)
+        return env
+    return DummyVecEnv([_init])
