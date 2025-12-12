@@ -37,7 +37,7 @@ The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed 
 The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed in **logs/evaluation/logs/ensemble_agent_log.txt.**
 
 ## Step 3: Visualization 
-## 1. Plot training curves
+## Plot Training Curves
 Run All the cells in `demo_code\evaluation\plot_training_progress.ipynb`
 
 This ipynb plot learning curves and loss curves of training proccess of combat PPO, rescue PPO, survival PPO, and baseline PPO over 3M timesteps.
