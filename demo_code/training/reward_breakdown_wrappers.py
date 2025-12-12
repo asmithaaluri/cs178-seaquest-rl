@@ -85,7 +85,7 @@ class CombatRewardBreakdown(gym.Wrapper):
 
         return obs, reward, terminated, truncated, info
 
-class RewardBreakdown2(gym.Wrapper):
+class RescueRewardBreakdown(gym.Wrapper):
     """
     Reward breakdown for rescue agent
     """
@@ -144,7 +144,7 @@ class RewardBreakdown2(gym.Wrapper):
             if reward >= self.DIVER_REWARD * 6:
                 divers_rescued = 6
                 reward_divers = self.DIVER_REWARD * 6
-                surface = True
+                surfaced = True
 
                 #the rest of the reward if oxygen bonus
                 oxygen_reward = reward - reward_divers
