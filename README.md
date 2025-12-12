@@ -30,13 +30,14 @@ The output of the subtask agents under seed 42 can be viewed in **logs/evaluatio
 
 The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed in **logs/evaluation/logs/baseline_agent_log.txt.**
 
-## 2. Plot training curves
-Run All the cells in `demo_code\evaluation\plot_training_progress.ipynb`
-
-This ipynb plot learning curves and loss curves of training proccess of combat PPO, rescue PPO, survival PPO, and baseline PPO over 3M timesteps.
-
-## 3. Test Ensemble agent
+## 2. Test Ensemble agent
 Run `python3 demo_code/evaluation/evaluation_ensemble.py`
 
 This will run 10 episodes evaluations on ensemble agents with different random seeds. The evaluation outputs the mean and standard deviation of reward, penalty, and episode length across 10 episodes.
 
+The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed in **logs/evaluation/logs/ensemble_agent_log.txt.**
+
+## 3. Plot training curves
+Run All the cells in `demo_code\evaluation\plot_training_progress.ipynb`
+
+This ipynb plot learning curves and loss curves of training proccess of combat PPO, rescue PPO, survival PPO, and baseline PPO over 3M timesteps.
