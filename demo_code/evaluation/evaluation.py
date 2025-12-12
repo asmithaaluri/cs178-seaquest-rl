@@ -12,6 +12,7 @@ from demo_code.training.preprocess import PreprocessSeaquestFrame
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.atari_wrappers import MaxAndSkipEnv
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+from demo_code.training.output import record_subtask_agent_seed_42_performance, record_baseline_agent_different_seed_performance
 
 SEED = 42
 
@@ -73,6 +74,7 @@ def evaluate_agent(env, agent, max_steps, n_eval_episodes):
     return mean_reward, std_reward, mean_penalty, std_penalty, mean_length, length_std
 
 def load_agent():
+
     combat_agent   = PPO.load("agents_from_project/trained_agent/combat_agent.zip")
     rescue_agent   = PPO.load("agents_from_project/trained_agent/rescue_agent.zip")
     survival_agent = PPO.load(f"agents_from_project/trained_agent/survival_agent.zip")
@@ -90,8 +92,8 @@ def get_norm_env():
 def evaluate_42(agents, norm_env):
     set_seed(SEED)
 
-    for agent_name in keys:
-        print(f"Evaluation of {agent_name} (SEED=42)")
+    for agent_name in ["combat agent", "rescue agent", "survival agent"]:
+        record_subtask_agent_seed_42_performance(f"Evaluation of {agent_name}")
         agent = agents[agent_name]
         norm_env_path = norm_env[agent_name]
 
@@ -102,13 +104,13 @@ def evaluate_42(agents, norm_env):
         env.norm_reward = False
 
         mean_reward, std_reward, mean_penalty, std_penalty, mean_length, std_length = evaluate_agent(env, agent, 10000000, 10)
-        print(f"mean reward: {mean_reward}\nstd reward: {std_reward}\nmean penalty: {mean_penalty}\nstd penalty: {std_penalty}\nmean length: {mean_length}\nstd length: {std_length}")
+        record_subtask_agent_seed_42_performance(f"mean reward: {mean_reward}\nstd reward: {std_reward}\nmean penalty: {mean_penalty}\nstd penalty: {std_penalty}\nmean length: {mean_length}\nstd length: {std_length}")
 
-        print("="*50)
+        record_subtask_agent_seed_42_performance("="*50)
 
-def evaluate_different_seeds(baseline_agent, baseline_env_dir, seeds=[100,123, 55]):
+def evaluate_different_seeds(baseline_agent, baseline_env_dir, seeds=[42, 100,123, 55]):
     for seed in seeds:
-        print("="*50)
+        record_baseline_agent_different_seed_performance("="*50)
         set_seed(seed)
         env = DummyVecEnv([create_base_agent_env(seed)])
         env = VecNormalize.load(baseline_env_dir, env)
@@ -117,7 +119,7 @@ def evaluate_different_seeds(baseline_agent, baseline_env_dir, seeds=[100,123, 5
         env.norm_reward = False
 
         mean_reward, std_reward, mean_penalty, std_penalty, mean_length, std_length = evaluate_agent(env, baseline_agent, 10000000, 10)
-        print(f"BASELINE -- seed:{seed}\nmean reward: {mean_reward}\nstd reward: {std_reward}\nmean penalty: {mean_penalty}\nstd penalty: {std_penalty}\nmean length: {mean_length}\nstd length: {std_length}")
+        record_baseline_agent_different_seed_performance(f"BASELINE -- seed:{seed}\nmean reward: {mean_reward}\nstd reward: {std_reward}\nmean penalty: {mean_penalty}\nstd penalty: {std_penalty}\nmean length: {mean_length}\nstd length: {std_length}")
 
     
 if __name__ == "__main__":
@@ -125,3 +127,4 @@ if __name__ == "__main__":
     norm_env = get_norm_env()
     evaluate_42(agents, norm_env)
     evaluate_different_seeds(agents["baseline agent"], norm_env["baseline agent"])
+    

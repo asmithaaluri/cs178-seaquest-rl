@@ -15,6 +15,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from demo_code.training.environment_setup import make_eval_env, make_norm_env
 from demo_code.training.preprocess import PreprocessSeaquestFrame
 from demo_code.training.ensemble import EnsembleAgent
+from demo_code.training.output import record_ensemble_agent_different_seed_performance
 
 def evaluate_ensemble(env, ensemble_agent, max_steps, n_eval_episodes=100):
 
@@ -73,74 +74,19 @@ def run_eval_ensemble():
     w_rescue=0.8,
     w_survival=5
 )
-    env = make_eval_env(seed=42)
-    env.training = False
+    
+    for s in [42, 100, 123, 55]:
+        env = make_eval_env(seed=s)
+        env.training = False
 
-    mean_r, std_r, mean_p, std_p, mean_l, std_l = evaluate_ensemble(
-        env,
-        ensemble,
-        max_steps=10_000_000,
-        n_eval_episodes=10
-    )
+        mean_reward, std_reward, mean_penalty, std_penalty, mean_length, std_length = evaluate_ensemble(
+            env,
+            ensemble,
+            max_steps=10_000_000,
+            n_eval_episodes=10
+        )
 
-    print("Ensemble Agent Score for SEED=42:", mean_r)
-    print("Std:", std_r)
-    print("Penalties:", mean_p)
-    print("mean episode lengt: ", mean_l)
-    print('Std of episode length: ', std_l)
-
-
-
-    env = make_eval_env(seed=100)
-    env.training = False
-
-    mean_r, std_r, mean_p, std_p, mean_l, std_l = evaluate_ensemble(
-        env,
-        ensemble,
-        max_steps=10_000_000,
-        n_eval_episodes=10
-    )
-
-    print("Ensemble Agent Score for SEED=100:", mean_r)
-    print("Std:", std_r)
-    print("Penalties:", mean_p)
-    print("mean episode lengt: ", mean_l)
-    print('Std of episode length: ', std_l)
-
-
-    env = make_eval_env(seed=123)
-    env.training = False
-
-    mean_r, std_r, mean_p, std_p,mean_l,std_l = evaluate_ensemble(
-    env,
-    ensemble,
-    max_steps=10_000_000,
-    n_eval_episodes=10
-    )   
-
-    print("Ensemble Agent Score for SEED=123:", mean_r)
-    print("Std:", std_r)
-    print("Penalties:", mean_p)
-    print("mean episode lengt: ", mean_l)
-    print('Std of episode length: ', std_l)
-
-
-
-    env = make_eval_env(seed=55)
-    env.training = False
-
-    mean_r, std_r, mean_p, std_p, mean_l, std_l = evaluate_ensemble(
-        env,
-        ensemble,
-        max_steps=10_000_000,
-        n_eval_episodes= 10
-    )
-
-    print("Ensemble Agent Score for SEED=55:", mean_r)
-    print("Std:", std_r)
-    print("Penalties:", mean_p)
-    print("mean episode lengt: ", mean_l)
-    print('Std of episode length: ', std_l)
+        record_ensemble_agent_different_seed_performance(f"ENSEMBLE -- seed:{s}\nmean reward: {mean_reward}\nstd reward: {std_reward}\nmean penalty: {mean_penalty}\nstd penalty: {std_penalty}\nmean length: {mean_length}\nstd length: {std_length}")
 
 if __name__ == "__main__":
     run_eval_ensemble()
