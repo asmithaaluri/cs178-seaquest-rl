@@ -7,3 +7,4 @@ matplotlib
 torch
 tensorboard
 ipython
+jupyterlab
