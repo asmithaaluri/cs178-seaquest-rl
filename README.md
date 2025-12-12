@@ -6,7 +6,9 @@ Run `pip install -r requirements.txt`
 # Step 1: Demo Code (Training)
 Run `python3 demo_code/training/main.py`
 
-This will create 3 directories -- combat_results, rescue_results, and survival_results -- where each have the trained agent zip file, their normalized environment, and their tensorboard logs.
+This will create 4 directories -- combat_results, rescue_results, survival_results, and baseline_results -- where each have the trained agent zip file, their normalized environment, and their tensorboard logs. This is a sample of the training that was done for our agents, but these agents only run for 100 timesteps. 
+
+All the agents were actually trained for 3 million timesteps. The demo training above is intended to be something short that the TAs can run and reproduce.
 
 # Step 2: Demo Code (Testing)
 ## 10 episodes testing
