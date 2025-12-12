@@ -5,6 +5,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize, VecMonitor
 from environment_setup import create_env, ppo_hyperparameters
 import os
+from output import record_training_log
 
 class SurvivalRewardWrapper(gym.Wrapper):
   def __init__(self, env, alive_reward=0.1, life_loss_penalty=20.0):
@@ -52,13 +53,13 @@ class SurvivalRewardWrapper(gym.Wrapper):
     survival_reward += self.alive_reward
     self.steps_alive += 1
 
-    #print(f"step: {self.steps_alive} --> oxygen level: {oxygen_percentage}")
+    #record_training_log("survival", f"step: {self.steps_alive} --> oxygen level: {oxygen_percentage}")
     if surfaced:
-      print(f"[SURFACE]")
+      record_training_log("survival", f"[SURFACE]")
 
     if current_lives < self.prev_lives:
       survival_reward -= self.life_loss_penalty
-      print(f"[LIFE LOST] -{self.life_loss_penalty} (lives: {current_lives})")
+      record_training_log("survival", f"[LIFE LOST] -{self.life_loss_penalty} (lives: {current_lives})")
 
     self.prev_lives = current_lives
     #since the survival_reward is seperate from reward
@@ -72,13 +73,13 @@ class SurvivalRewardWrapper(gym.Wrapper):
     info["steps_alive"] = self.steps_alive
 
     if terminated or truncated:
-      print("\n=== Survival Episode Summary ===")
-      print(f"Steps alive: {self.steps_alive}")
-      print(f"Survival Reward: {self.survival_reward:.2f}")
-      print(f"Oxygen Reward: {self.total_oxygen_reward:.2f}")
-      print(f"Total Combat Reward: {self.combat_reward:.2f}")
-      print(f"Total Reward: {self.episode_reward:.2f}")
-      print("================================\n")
+      record_training_log("survival", "\n=== Survival Episode Summary ===")
+      record_training_log("survival", f"Steps alive: {self.steps_alive}")
+      record_training_log("survival", f"Survival Reward: {self.survival_reward:.2f}")
+      record_training_log("survival", f"Oxygen Reward: {self.total_oxygen_reward:.2f}")
+      record_training_log("survival", f"Total Combat Reward: {self.combat_reward:.2f}")
+      record_training_log("survival", f"Total Reward: {self.episode_reward:.2f}")
+      record_training_log("survival", "================================\n")
 
     return obs, float(reward+survival_reward+oxygen_reward), terminated, truncated, info
   
@@ -93,14 +94,14 @@ def train_survival_agent():
     model_path = os.path.join(results_dir, "survival_agent")
     env_path = os.path.join(results_dir, "survival_env_normalize.pkl")
 
-    print("Creating Survival Env...")
-    print("=" * 50)
+    record_training_log("survival", "Creating Survival Env...")
+    record_training_log("survival", "=" * 50)
     survival_env = DummyVecEnv([create_env("survival")])
     survival_env = VecMonitor(survival_env, filename=monitor_dir)
     survival_env = VecNormalize(survival_env, norm_obs=True, norm_reward=True, clip_reward=10.0)
 
-    print("Training Survival Agent...")
-    print("=" * 50)
+    record_training_log("survival", "Training Survival Agent...")
+    record_training_log("survival", "=" * 50)
 
     survival_agent = PPO(
         "CnnPolicy",
@@ -112,12 +113,12 @@ def train_survival_agent():
     survival_agent.learn(total_timesteps=100)
     survival_agent.save(model_path)
 
-    print("\n" + "=" * 50)
-    print("Survival Agent Training Complete!")
-    print("=" * 50)
+    record_training_log("survival", "\n" + "=" * 50)
+    record_training_log("survival", "Survival Agent Training Complete!")
+    record_training_log("survival", "=" * 50)
 
     survival_env.save(env_path)
 
     end_time = time.time()
     elapsed = timedelta(seconds=int(end_time - start_time))
-    print(f"\nTotal training time: {elapsed}\n")
+    record_training_log("survival", f"\nTotal training time: {elapsed}\n")

@@ -9,6 +9,8 @@ Run `python3 demo_code/training/main.py`
 
 This will create 4 directories -- combat_results, rescue_results, survival_results, and baseline_results -- where each have the trained agent zip file, their normalized environment, and their tensorboard logs. This is a sample of the training that was done for our agents, but these agents only run for 100 timesteps. 
 
+The training output of each agent can be interpreted by looking at **logs/training_logs** directory. 
+
 All the agents were actually trained for 3 million timesteps. The demo training above is intended to be something short that the TAs can run and reproduce.
 
 ## 2. Find optimal weight of ensemble

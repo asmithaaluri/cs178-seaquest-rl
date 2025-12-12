@@ -6,6 +6,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize, VecMonitor
 from environment_setup import create_env, ppo_hyperparameters
 import os
+from output import record_training_log
 
 class RescueRewardWrapper(gym.RewardWrapper):
     def __init__(self, env, rescue_scale=1.5, life_loss_penalty=10):
@@ -69,7 +70,7 @@ class RescueRewardWrapper(gym.RewardWrapper):
         # Penalty for losing a life
         if current_lives < self.prev_lives:
           reward -= self.life_loss_penalty
-          print(f"[LIFE LOST] -{self.life_loss_penalty} (lives: {current_lives})")
+          record_training_log("rescue", f"[LIFE LOST] -{self.life_loss_penalty} (lives: {current_lives})")
 
 
         # Update trackers
@@ -82,13 +83,13 @@ class RescueRewardWrapper(gym.RewardWrapper):
 
 
         if terminated or truncated:
-          print("\n=== Rescue Episode Summary ===")
-          print(f"Steps alive: {self.steps_alive}")
-          print(f"total rescued divers: {self.total_rescue:.2f}")
-          print(f"Rescue Reward: {self.total_rescue_reward:.2f}")
-          print(f"Divers Onboard: {self.total_divers_onboard:.2f}")
-          print(f"Episode Reward: {self.episode_reward:.2f}")
-          print("================================\n")
+          record_training_log("rescue", "\n=== Rescue Episode Summary ===")
+          record_training_log("rescue", f"Steps alive: {self.steps_alive}")
+          record_training_log("rescue", f"total rescued divers: {self.total_rescue:.2f}")
+          record_training_log("rescue", f"Rescue Reward: {self.total_rescue_reward:.2f}")
+          record_training_log("rescue", f"Divers Onboard: {self.total_divers_onboard:.2f}")
+          record_training_log("rescue", f"Episode Reward: {self.episode_reward:.2f}")
+          record_training_log("rescue", "================================\n")
         else:
           self.steps_alive += 1
 
@@ -105,14 +106,14 @@ def train_rescue_agent():
     model_path = os.path.join(results_dir, "rescue_agent")
     env_path = os.path.join(results_dir, "rescue_env_normalize.pkl")
 
-    print("Creating Rescue Env...")
-    print("=" * 50)
+    record_training_log("rescue", "Creating Rescue Env...")
+    record_training_log("rescue", "=" * 50)
     rescue_env = DummyVecEnv([create_env("rescue")])
     rescue_env = VecMonitor(rescue_env, filename=monitor_dir)
     rescue_env = VecNormalize(rescue_env, norm_obs=True, norm_reward=True, clip_reward=10.0)
 
-    print("Training Rescue Agent...")
-    print("=" * 50)
+    record_training_log("rescue", "Training Rescue Agent...")
+    record_training_log("rescue", "=" * 50)
 
     rescue_agent = PPO(
         "CnnPolicy",
@@ -124,12 +125,12 @@ def train_rescue_agent():
     rescue_agent.learn(total_timesteps=100)
     rescue_agent.save(model_path)
 
-    print("\n" + "=" * 50)
-    print("Rescue Agent Training Complete!")
-    print("=" * 50)
+    record_training_log("rescue", "\n" + "=" * 50)
+    record_training_log("rescue", "Rescue Agent Training Complete!")
+    record_training_log("rescue", "=" * 50)
 
     rescue_env.save(env_path)
 
     end_time = time.time()
     elapsed = timedelta(seconds=int(end_time - start_time))
-    print(f"\nTotal training time: {elapsed}\n")
+    record_training_log("rescue", f"\nTotal training time: {elapsed}\n")
