@@ -20,7 +20,7 @@ def record_subtask_agent_seed_42_performance(message: str):
     dirpath = os.path.join(os.getcwd(), f"logs/evaluation_logs/")
     os.makedirs(dirpath, exist_ok=True)
 
-    path = os.path.join(dirpath, f"seed_42_log.txt")
+    path = os.path.join(dirpath, f"subtask_agents_seed_42_log.txt")
     with open(path, "a", encoding="utf-8") as f:
         f.write(f"{message}\n")
 
