@@ -1,6 +1,7 @@
 import time
 from datetime import timedelta
 import gymnasium as gym
+from matplotlib import pyplot as plt
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize, VecMonitor
 from environment_setup import create_env, ppo_hyperparameters
@@ -107,6 +108,7 @@ def train_rescue_agent():
     print("Creating Rescue Env...")
     print("=" * 50)
     rescue_env = DummyVecEnv([create_env("rescue")])
+    rescue_env = VecMonitor(rescue_env, filename=monitor_dir)
     rescue_env = VecNormalize(rescue_env, norm_obs=True, norm_reward=True, clip_reward=10.0)
 
     print("Training Rescue Agent...")

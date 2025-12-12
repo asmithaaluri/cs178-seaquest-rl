@@ -1,4 +1,6 @@
+import os
 import gymnasium as gym
+from matplotlib import pyplot as plt
 import numpy as np
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.atari_wrappers import MaxAndSkipEnv
@@ -7,7 +9,7 @@ import torch
 import random
 from preprocess import PreprocessSeaquestFrame
 from reward_breakdown_wrappers import CombatRewardBreakdown, RescueRewardBreakdown, SurvivalRewardBreakdown
-from rescue_utils import get_diver_template, count_objects_in_lower_frame
+from rescue_utils import count_objects_in_lower_frame, create_template
 from survival_utils import find_oxygen_percentage
 import ale_py
 
@@ -53,7 +55,15 @@ def create_env(agent_mode: str, seed=SEED):
           env = CombatRewardBreakdown(env)
           env = CombatRewardWrapper(env)
         elif agent_mode == 'rescue':
-          diver_template = get_diver_template()
+          dir = os.path.dirname(__file__)
+          template_path = os.path.join(dir, "diver_template.jpg")
+          diver_template = create_template(template_path)
+          plt.figure(figsize=(2,2))
+          plt.imshow(diver_template, cmap='gray')
+          plt.axis("off")
+          plt.title("Diver Template (HUD)")
+          plt.show()
+    
           env = RescueRewardBreakdown(env, diver_template, count_objects_in_lower_frame)
           env = RescueRewardWrapper(env)
         elif agent_mode == 'survival':
@@ -74,7 +84,7 @@ def create_env_rescue(diver_template, count_objects_in_lower_frame,seed=SEED):
   def _init():
         env = gym.make("ALE/Seaquest-v5", render_mode="rgb_array")
         env = MaxAndSkipEnv(env, skip=4)  # Agent acts every 4 frames
-        env = RewardBreakdown2(env, diver_template, count_objects_in_lower_frame)
+        env = RescueRewardBreakdown(env, diver_template, count_objects_in_lower_frame)
         env = RescueRewardWrapper(env)
         env = PreprocessSeaquestFrame(env)
         env = Monitor(env)
