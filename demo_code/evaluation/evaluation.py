@@ -197,8 +197,8 @@ def evaluate_different_seeds_for_ensemble():
     
 if __name__ == "__main__":
     agents = load_agent()
-    # norm_env = get_norm_env()
-    # evaluate_seed_42_for_subtask_agents(agents, norm_env)
-    # evaluate_different_seeds_for_baseline(agents["baseline agent"], norm_env["baseline agent"])
+    norm_env = get_norm_env()
+    evaluate_seed_42_for_subtask_agents(agents, norm_env)
+    evaluate_different_seeds_for_baseline(agents["baseline agent"], norm_env["baseline agent"])
     evaluate_different_seeds_for_ensemble()
     
