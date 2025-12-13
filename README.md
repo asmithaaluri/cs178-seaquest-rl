@@ -34,7 +34,7 @@ The output of the subtask agents under seed 42 can be viewed in **logs/evaluatio
 
 The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed in **logs/evaluation/logs/baseline_agent_log.txt.**
 
-The output of the baseline agent under seeds 42, 100. 123, and 55 can be viewed in **logs/evaluation/logs/ensemble_agent_log.txt.**
+The output of the baseline agent under seeds 42, 100, 123, and 55 can be viewed in **logs/evaluation/logs/ensemble_agent_log.txt.**
 
 # Step 3: Visualization 
 ## Plot Training Curves
